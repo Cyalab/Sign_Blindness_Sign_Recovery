@@ -1,0 +1,14 @@
+env_flux/
+modelos/
+logs/
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.npz
+*.npy
+*.png
+*.jpg
+*_backup.py
+resultados/**/imagenes/
+resultados/**/raw_pairs*/

@@ -1,0 +1,28 @@
+{
+  "data": "/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico/resultados/ablation/dataset_v6_10c_0-1-2-3h.pt",
+  "split_sampling": "random",
+  "heads": "0",
+  "n_samples": 400,
+  "n_pca": 4,
+  "pca_fit": "train only, q y k por separado",
+  "q_cols": null,
+  "k_cols": null,
+  "n_qubits": 8,
+  "n_layers": 2,
+  "epochs": 2,
+  "batch_size": 64,
+  "lr": 0.01,
+  "optimizer": "Adam",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "ridge_alpha": 1.0,
+  "device": "lightning.qubit",
+  "diff_method": "adjoint",
+  "split": "group_by_case",
+  "encoding": "RY((pi/2)*tanh(z) + pi/2), z estandarizado en train",
+  "sign_preserving_encoding": true,
+  "pennylane": "0.45.1"
+}
