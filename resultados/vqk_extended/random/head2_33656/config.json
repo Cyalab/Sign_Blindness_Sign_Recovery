@@ -1,0 +1,72 @@
+{
+  "data": "/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico/resultados/ablation/dataset_v6_10c_0-1-2-3h.pt",
+  "split_sampling": "random",
+  "heads": "2",
+  "n_samples": 4000,
+  "n_pca": 4,
+  "pca_fit": "train only, q y k por separado",
+  "q_cols": null,
+  "k_cols": null,
+  "n_qubits": 8,
+  "n_layers": 2,
+  "epochs": 100,
+  "batch_size": 64,
+  "lr": 0.01,
+  "optimizer": "Adam",
+  "ridge_alpha": 1.0,
+  "cv": "GroupKFold(5) por case_id",
+  "base_seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "test_cases": [
+        "RX1011_201",
+        "RX1011_253"
+      ],
+      "n_train": 3214,
+      "n_test": 786
+    },
+    {
+      "fold": 1,
+      "test_cases": [
+        "RX1011_202",
+        "RX1011_249"
+      ],
+      "n_train": 3198,
+      "n_test": 802
+    },
+    {
+      "fold": 2,
+      "test_cases": [
+        "RX1011_210",
+        "RX1011_251"
+      ],
+      "n_train": 3197,
+      "n_test": 803
+    },
+    {
+      "fold": 3,
+      "test_cases": [
+        "RX1011_240",
+        "RX1011_250"
+      ],
+      "n_train": 3197,
+      "n_test": 803
+    },
+    {
+      "fold": 4,
+      "test_cases": [
+        "RX1011_198",
+        "RX1011_199"
+      ],
+      "n_train": 3194,
+      "n_test": 806
+    }
+  ],
+  "device": "lightning.qubit",
+  "diff_method": "adjoint",
+  "split": "group_by_case",
+  "encoding": "RY((pi/2)*tanh(z) + pi/2), z estandarizado en train",
+  "sign_preserving_encoding": true,
+  "pennylane": "0.45.1"
+}

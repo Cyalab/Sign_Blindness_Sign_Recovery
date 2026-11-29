@@ -1,0 +1,11 @@
+{
+  "data": "/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico/resultados/ablation/dataset_v6_10c_0-1-2-3h.pt",
+  "out": "/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico/resultados/revision",
+  "root": "/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico/resultados/vqk_extended/random",
+  "kernels": false,
+  "ablation": true,
+  "cis": false,
+  "seeds": 3,
+  "shots": 1000,
+  "epochs": 200
+}

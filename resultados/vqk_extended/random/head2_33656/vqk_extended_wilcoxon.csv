@@ -1,0 +1,13 @@
+A,B,pregunta,metrica,n_casos,media_A,media_B,delta_medio,delta_mediana,A_gana,p_wilcoxon
+VQK proyectado (Z + ZZ q<->k),Control: encoding + ZZ q<->k (sin ansatz),El ansatz entrenado aporta sobre encoding+ZZ?,pearson,10,0.6870508402634701,0.6407030274715473,0.046347812791922696,0.046745900388220185,10,0.001953125
+VQK proyectado (Z + ZZ q<->k),Control: encoding + ZZ q<->k (sin ansatz),El ansatz entrenado aporta sobre encoding+ZZ?,spearman,10,0.7089572306261569,0.6896668191435029,0.01929041148265388,0.01522229435171546,8,0.037109375
+VQK proyectado (Z + ZZ q<->k),VQK escalar <Z0Z1>,Observables ZZ q<->k vs <Z0Z1> del paper,pearson,10,0.6870508402634701,0.4895952514714909,0.19745558879197914,0.19250136578469823,10,0.001953125
+VQK proyectado (Z + ZZ q<->k),VQK escalar <Z0Z1>,Observables ZZ q<->k vs <Z0Z1> del paper,spearman,10,0.7089572306261569,0.5392354660833781,0.16972176454277865,0.14072389114320022,10,0.001953125
+Hibrido PCA + VQK proyectado,MLP PCA (~surrogate 4 PCA),Hibrido vs surrogate clasico 4 PCA,pearson,10,0.7038399668547034,0.7413195271119072,-0.037479560257203816,-0.038162338189776546,1,0.005859375
+Hibrido PCA + VQK proyectado,MLP PCA (~surrogate 4 PCA),Hibrido vs surrogate clasico 4 PCA,spearman,10,0.7308518596966074,0.7632100375259563,-0.032358177829348814,-0.023142182272837486,0,0.001953125
+Hibrido PCA + VQK proyectado,Ridge PCA (lineal),Features VQK sobre PCA lineal,pearson,10,0.7038399668547034,0.6496258603236884,0.054214106531015015,0.0513587623137059,10,0.001953125
+Hibrido PCA + VQK proyectado,Ridge PCA (lineal),Features VQK sobre PCA lineal,spearman,10,0.7308518596966074,0.7047199886467863,0.026131871049820937,0.023780732909073343,9,0.005859375
+Hibrido PCA + VQK proyectado,Ridge PCA + productos q_i*k_j,Hibrido vs baseline bilineal clasico,pearson,10,0.7038399668547034,0.6709678184001795,0.03287214845452381,0.02946183230509128,10,0.001953125
+Hibrido PCA + VQK proyectado,Ridge PCA + productos q_i*k_j,Hibrido vs baseline bilineal clasico,spearman,10,0.7308518596966074,0.7150011518673469,0.015850707829260346,0.00906933802478782,9,0.009765625
+Control: encoding + ZZ q<->k (sin ansatz),Ridge PCA + productos q_i*k_j,ZZ cuantico vs productos clasicos,pearson,10,0.6407030274715473,0.6709678184001795,-0.030264790928632213,-0.02438683024316468,1,0.00390625
+Control: encoding + ZZ q<->k (sin ansatz),Ridge PCA + productos q_i*k_j,ZZ cuantico vs productos clasicos,spearman,10,0.6896668191435029,0.7150011518673469,-0.025334332723844045,-0.02102028783418247,1,0.00390625
