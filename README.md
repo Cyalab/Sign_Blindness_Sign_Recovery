@@ -107,4 +107,4 @@ Main options: `--split random|stratified`, `--heads all|0|0,2`, `--n-folds 5`, `
 
 ## License
 
-Code: MIT <!-- TODO: confirm and add a LICENSE file -->. Data: restricted access upon request (see `DATA_README.md`).
+Code: MIT (see `LICENSE`). Data: restricted access upon request (see `DATA_README.md`).
