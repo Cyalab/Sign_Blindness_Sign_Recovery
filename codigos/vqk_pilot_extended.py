@@ -439,7 +439,7 @@ def wilcoxon_table(case_df, metric_cols=("pearson", "spearman")):
 # Main
 # ============================================================
 def main():
-    global N_EPOCHS, N_SAMPLES
+    global N_EPOCHS, N_SAMPLES, SIGN_PRESERVING_ENCODING
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=DATA_PATH)
     ap.add_argument("--out", type=Path, default=OUT_DIR)
@@ -449,8 +449,13 @@ def main():
     ap.add_argument("--split", choices=["random", "stratified"], default="random",
                     help="bloque de muestreo dentro del .pt v6")
     ap.add_argument("--heads", default="all", help="'all' o lista, p.ej. '0' o '0,2'")
+    ap.add_argument("--even-encoding", action="store_true",
+                    help="control R9: encoding par RY(a) (delta=0) con el protocolo extendido")
     args = ap.parse_args()
     N_EPOCHS, N_SAMPLES = args.epochs, args.n_samples
+    if args.even_encoding:
+        SIGN_PRESERVING_ENCODING = False
+    print(f"Encoding que preserva el signo: {SIGN_PRESERVING_ENCODING}")
 
     print(f"Dispositivo: {dev.name}  |  diff_method: {DIFF_METHOD}")
     if not args.data.exists():
