@@ -14,7 +14,7 @@
 #         todo:   sbatch codigos/slurm_captura_cpu.sh fp32 casos,coco_en,coco_es
 set -e
 DTYPE=${1:-fp32}; GRUPOS=${2:-casos}; MAXP=${3:-}; SLICE=${4:-}
-BASE=/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico
+BASE=${BASE:-$SLURM_SUBMIT_DIR}   # lanzar sbatch desde la raiz del proyecto
 cd $BASE && source env_flux/bin/activate
 export HF_HOME=$BASE/modelos/.cache HF_HUB_CACHE=$BASE/modelos/.cache/hub TRANSFORMERS_CACHE=$BASE/modelos/.cache/hub
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1

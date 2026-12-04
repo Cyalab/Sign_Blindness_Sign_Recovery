@@ -12,7 +12,7 @@
 # Uso: sbatch slurm_analisis.sh [grupos]     (por defecto casos,coco_en,coco_es)
 set -e
 GRUPOS=${1:-casos,coco_en,coco_es}
-BASE=/mnt/scratch/EXTERNOS/upp/hpc-user-k7q2/proyecto_flux_cuantico
+BASE=${BASE:-$SLURM_SUBMIT_DIR}   # lanzar sbatch desde la raiz del proyecto
 cd $BASE && source env_flux/bin/activate
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK MKL_NUM_THREADS=$SLURM_CPUS_PER_TASK
 python codigos/analisis_revision.py --base $BASE --dtype fp32 --groups $GRUPOS
