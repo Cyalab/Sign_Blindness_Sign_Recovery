@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+\renewcommand{\thesection}{S\arabic{section}}
+\title{Supplementary Material\\[4pt]\large Sign Blindness of Fidelity Kernels and Sign Recovery in Post-hoc Quantum Attention Substitution: A Case Study on FLUX.1}
+\author{MA.~Cos\'{\i}o-Le\'on, Anabel Mart\'{\i}nez-Vargas, Joel Silos-Sanchez}
+\date{}
+\begin{document}
+\maketitle
+\noindent This document supplements the book chapter of the same title. Section, table and equation numbers without the prefix ``S'' refer to the chapter. Code and data: \url{https://github.com/Cyalab/Sign_Blindness_Sign_Recovery}; dataset DOI \href{https://doi.org/10.5281/zenodo.24071860}{10.5281/zenodo.24071860}.
+
+\section{High-Performance Computing (HPC) Environment Configuration}
+
+Inference on FLUX.1-schnell (12B parameters) in bfloat16 requires $\approx 24$ GB of VRAM. We migrated to the Thubat Kaal II (TK II) cluster at CNS-IPICYT ($4\times$ NVIDIA Tesla P100 of 12GB). Pascal GPUs have no native bfloat16 arithmetic, so PyTorch executes these operations through software conversion. The verified software stack includes: Python 3.11.5, PyTorch 2.5.1+cu121, Diffusers 0.39.0~\cite{vonplaten2022diffusers}, and PennyLane 0.45.1~\cite{bergholm2018pennylane}. We used \texttt{enable\_sequential\_cpu\_offload} to avoid memory errors, resulting in a predictable overhead of $57.03\% \pm 0.46\%$ per case.
+
+\paragraph{State preparation limitation.} While the Swap Test circuit scales logarithmically in qubits ($O(\log d)$), amplitude encoding entails an $O(d)$ cost in classical simulation, or requires circuits of depth $O(d)$ without QRAM~\cite{giovannetti2008qram}. The logarithmic advantage applies strictly to kernel processing once states are encoded, not to the end-to-end pipeline in the current NISQ regime.
+
+
+\section{Surrogate Ablation Details}
+
+\subsection{Surrogate Architecture}
+The surrogate is an MLP with architecture $35 \to 128 \to 128 \to 64 \to 1$, with ReLU activations and dropout of $0.1$. The 35-dimensional input combines: 16 PCA components of $q$, 16 PCA components of $k$, fidelity $F$, and norms $\|q\|, \|k\|$. When $F$ is excluded (``without $F$'' condition), the corresponding column is filled with zeros to preserve input dimensionality. This decision is deliberate: by keeping dimensionality fixed, we isolate the informative content of $F$, not the model's capacity.
+
+\subsection{Training Protocol}
+Each LOCO fold trains the surrogate for up to 200 epochs with early stopping (patience 15) on a $10\%$ internal validation split. We use 5 seeds ($42, 123, 456, 789, 1011$) and report the average. The optimizer is Adam with learning rate $10^{-3}$ and MSE loss.
+
+\subsection{PCA Fitting and Leakage Control}
+
+PCA is fitted per fold, using only the training set and excluding the test case. The projection retains 16 components, which account for 57--82\% of the variance for $Q$ and 83--87\% for $K$ depending on the head (Table~7 of the chapter).
+
+A potential concern is that fitting PCA on the full dataset, including the test case, could introduce information leakage. To assess this risk, we compared the frozen global PCA used in the main pipeline with a stricter per-fold PCA fitted exclusively on the training data. The difference in $\Delta$ Pearson between both configurations was below $0.001$ for 7 of the 8 head/sampling combinations and $0.0011$ for the remaining combination (Head 2, stratified sampling).
+
+This negligible difference indicates that global PCA does not materially compromise the validity of the surrogate results. PCA
+captures second-order structure of the attention projections $q$ and $k$, rather than the classical score itself; therefore, its potential leakage effect is empirically negligible in this setting. For methodological strictness, the reported ablation results use per-fold PCA.
+
+\subsection{Reproducibility}
+The code is available at \texttt{codigos/ablation\_surrogate\_v6.py}. The cached dataset includes metadata (number of cases, heads) to guarantee bit-level reproducibility. The pair sampling seed is deterministic and depends on the case and head. Q/K are captured with \texttt{etapa\_multihead\_v2.py} (one denoising step, seed $42+100\,i$ for the $i$-th case); the 4,000 random pairs per case and head are drawn without replacement; the stratified set takes the 2,000 highest and 2,000 lowest scores from a uniform pool of 20,000 pairs.
+
+\begin{thebibliography}{9}
+\bibitem{bergholm2018pennylane}
+Bergholm, V., Izaac, J., Schuld, M., et al.: PennyLane: Automatic differentiation of hybrid quantum-classical computations. arXiv preprint arXiv:1811.04968 (2018). \doi{10.48550/arXiv.1811.04968}
+
+\bibitem{giovannetti2008qram}
+Giovannetti, V., Lloyd, S., Maccone, L.: Quantum random access memory. Physical Review Letters \textbf{100}(16), 160501 (2008). \doi{10.1103/PhysRevLett.100.160501}
+
+\bibitem{vonplaten2022diffusers}
+von Platen, P., Patil, S., Lozhkov, A., et al.: Diffusers: State-of-the-art diffusion models. GitHub repository, \url{https://github.com/huggingface/diffusers} (2022)
+\end{thebibliography}
+\end{document}

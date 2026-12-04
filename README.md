@@ -42,6 +42,7 @@ codigos/
 slurm/                               # the SLURM jobs that produced each result
 resultados/                          # small CSV/JSON results (datasets are NOT stored in git)
 DATA_README.md                       # dataset description
+docs/supplementary_material.pdf      # Supplementary Material of the chapter (HPC setup, surrogate details)
 requirements.txt
 ```
 
