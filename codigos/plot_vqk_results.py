@@ -178,8 +178,7 @@ def fig_per_case(heads, out, metric="pearson"):
         ax.set_xlabel(f"{metric.capitalize()} r (within case)")
         ax.set_title(f"Head {h}", loc="left", color=INK)
         ax.grid(axis="y", visible=False)
-    fig.suptitle("Per-case score reconstruction (dots = 10 test cases; ? = mean; "
-                 "blue = quantum, gray = classical)", x=0.01, ha="left", fontsize=8, color=INK)
+    # title removed: the chapter caption describes the markers
     fig.tight_layout()
     save(fig, out, f"figB_{metric}_por_caso")
  
@@ -222,7 +221,7 @@ def fig_deltas(heads, out, metric="pearson"):
     df.drop(columns="diffs").to_csv(out / f"holm_wilcoxon_{metric}.csv", index=False)
     labs = [lab for _, _, lab in COMPARISONS if lab in set(df.comparacion)]
     hs = list(heads)
-    fig, ax = plt.subplots(figsize=(TEXTWIDTH_IN, 0.28 * len(labs) * max(1, len(hs) / 1.5) + 1.0))
+    fig, ax = plt.subplots(figsize=(TEXTWIDTH_IN, 0.2 * len(labs) * max(1, len(hs) / 1.5) + 0.9))
     offs = np.linspace(-0.27, 0.27, len(hs)) if len(hs) > 1 else [0.0]
     head_colors = [C_BLUE, C_ORANGE, C_AQUA, INK2]
     head_marks = ["o", "s", "^", "D"]
@@ -245,14 +244,13 @@ def fig_deltas(heads, out, metric="pearson"):
     ax.set_yticklabels(labs)
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel(f"? {metric.capitalize()} r per case (A - B)")
+    ax.set_xlabel(f"$\\Delta$ {metric.capitalize()} r per case (A - B)")
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], ls="", marker=head_marks[j % 4], ms=6, color=head_colors[j % 4],
                       label=f"Head {h}") for j, h in enumerate(hs)]
     ax.legend(handles=handles, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16),
               ncol=len(hs), handletextpad=0.2, columnspacing=1.2)
-    ax.set_title("Paired comparisons (small dots = cases; filled marker = Wilcoxon "
-                 "p < 0.05 after Holm; hollow = n.s.)", loc="left", fontsize=7.5, color=INK)
+    # title removed: the chapter caption describes markers and significance
     fig.tight_layout()
     save(fig, out, f"figC_deltas_{metric}")
     return df
