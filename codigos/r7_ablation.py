@@ -107,8 +107,10 @@ def part_kernels(blocks, out, heads):
     print(df.groupby(["kernel", "basis"])[["pearson", "spearman", "sign_agree"]].mean().round(3).to_string())
 
 
-def part_surrogate(blocks, out, heads, seeds, epochs_max, variants):
+def part_surrogate(blocks, out, heads, seeds, epochs_max, variants, cases=None):
+    import os
     import torch
+    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", "8")))
     import torch.nn as nn
     from torch.utils.data import DataLoader, TensorDataset
     from sklearn.model_selection import train_test_split
@@ -160,6 +162,8 @@ def part_surrogate(blocks, out, heads, seeds, epochs_max, variants):
     for h in heads:
         hb = [b for b in blocks if b["head"] == h]
         for i, te in enumerate(hb):
+            if cases is not None and i not in cases:
+                continue
             tr = [x for j, x in enumerate(hb) if j != i]
             Q = np.vstack([x["q"] for x in tr]); K = np.vstack([x["k"] for x in tr])
             pq, pk = PCA(16).fit(Q), PCA(16).fit(K)
@@ -183,7 +187,7 @@ def part_surrogate(blocks, out, heads, seeds, epochs_max, variants):
                 rows.append({"head": h, "case_id": te["case_id"], "variant": variant,
                              "pearson": float(np.mean([r[0] for r in res])),
                              "spearman": float(np.mean([r[1] for r in res]))})
-            tag = "_".join(map(str, heads))
+            tag = "_".join(map(str, heads)) + ("" if cases is None else "_c" + "_".join(map(str, cases)))
             pd.DataFrame(rows).to_csv(out / f"surrogate_per_case_h{tag}.csv", index=False)
             print(f"  head {h} case {i + 1}/10 ({(time.time() - t0) / 60:.1f} min)", flush=True)
 
@@ -196,7 +200,7 @@ def part_surrogate(blocks, out, heads, seeds, epochs_max, variants):
         for v in [c for c in variants if c != "noF"]:
             dl = (P[v] - P["noF"]).dropna()
             W.append({"head": h, "variant": v, "delta_pearson": dl.mean(), "wins": int((dl > 0).sum()),
-                      "n": len(dl), "p": stats.wilcoxon(dl).pvalue if np.any(dl != 0) else np.nan})
+                      "n": len(dl), "p": stats.wilcoxon(dl).pvalue if (len(dl) >= 5 and np.any(dl != 0)) else np.nan})
     W = pd.DataFrame(W)
     W.to_csv(out / f"surrogate_deltas_h{tag}.csv", index=False)
     print("\nDelta Pearson vs noF:")
@@ -213,6 +217,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--epochs", type=int, default=200)
     ap.add_argument("--variants", default="noF,F_var,dot_var,F_dot_var,F_joint,dot_joint")
+    ap.add_argument("--cases", default="", help="LOCO test cases to run, e.g. 0,1 (default all)")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     heads = [int(x) for x in a.heads.split(",")]
@@ -221,7 +226,8 @@ def main():
     if a.kernels:
         part_kernels(blocks, out, heads)
     if a.surrogate:
-        part_surrogate(blocks, out, heads, ALL_SEEDS[:a.seeds], a.epochs, a.variants.split(","))
+        cases = [int(x) for x in a.cases.split(",")] if a.cases else None
+        part_surrogate(blocks, out, heads, ALL_SEEDS[:a.seeds], a.epochs, a.variants.split(","), cases)
 
 
 if __name__ == "__main__":
