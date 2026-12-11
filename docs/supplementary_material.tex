@@ -1,8 +1,15 @@
 \documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
 \providecommand{\doi}[1]{\url{https://doi.org/#1}}
@@ -26,6 +33,13 @@ Inference on FLUX.1-schnell (12B parameters) in bfloat16 requires $\approx 24$ G
 \subsection{Surrogate Architecture}
 The surrogate is an MLP with architecture $35 \to 128 \to 128 \to 64 \to 1$, with ReLU activations and dropout of $0.1$. The 35-dimensional input combines: 16 PCA components of $q$, 16 PCA components of $k$, fidelity $F$, and norms $\|q\|, \|k\|$. When $F$ is excluded (``without $F$'' condition), the corresponding column is filled with zeros to preserve input dimensionality. This decision is deliberate: by keeping dimensionality fixed, we isolate the informative content of $F$, not the model's capacity.
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../capitulo/figures/hybridqnn.png}
+\caption{Fidelity-augmented surrogate. Green: PCA projections of $q,k$ (carry the sign); red: fidelity $F$ (sign-blind); blue: norms $\|q\|,\|k\|$; indigo: hidden layers; gold: output. When $F$ is ablated, its slot in the 35-dimensional input is zero-filled. The surrogate is an analytical tool, not a replacement for the dot product (Section~5.3 of the chapter).}
+\label{fig:hybridqnn}
+\end{figure}
+
 \subsection{Training Protocol}
 Each LOCO fold trains the surrogate for up to 200 epochs with early stopping (patience 15) on a $10\%$ internal validation split. We use 5 seeds ($42, 123, 456, 789, 1011$) and report the average. The optimizer is Adam with learning rate $10^{-3}$ and MSE loss.
 
@@ -40,6 +54,87 @@ captures second-order structure of the attention projections $q$ and $k$, rather
 
 \subsection{Reproducibility}
 The code is available at \texttt{codigos/ablation\_surrogate\_v6.py}. The cached dataset includes metadata (number of cases, heads) to guarantee bit-level reproducibility. The pair sampling seed is deterministic and depends on the case and head. Q/K are captured with \texttt{etapa\_multihead\_v2.py} (one denoising step, seed $42+100\,i$ for the $i$-th case); the 4,000 random pairs per case and head are drawn without replacement; the stratified set takes the 2,000 highest and 2,000 lowest scores from a uniform pool of 20,000 pairs.
+
+
+\section{Uniform Pair Subsampling}
+Algorithm used in Section~4.2 of the chapter to draw the $M=1{,}000$ evaluated pairs per denoising step.
+\begin{algorithm}[t]
+\caption{Uniform pair subsampling of the image--text block}
+\label{alg:subsampling}
+\begin{algorithmic}[1]
+\Require Number of image tokens $N_i$ and text positions $N_t$; budget $M=1000$; seed $=42$
+\Ensure Evaluated pairs $\mathcal{P}=\{(i_m,j_m)\}_{m=1}^{M}$
+\State Reset the random generator with seed $42$ \Comment{same $\mathcal{P}$ at every step and case}
+\For{$m=1$ \textbf{to} $M$}
+  \State $i_m\sim\mathcal{U}\{1,\dots,N_i\}$,\; $j_m\sim\mathcal{U}\{1,\dots,N_t\}$ \Comment{with replacement}
+\EndFor
+\State \Return $\mathcal{P}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Variational Quantum Kernel: Additional Results}
+These figures complement Section~5.4 of the chapter.
+\begin{table}[ht]
+\centering
+\caption{PCA explained variance per fold (random sampling). Explained variance does not monotonically correlate with $F$'s $\Delta$.}
+\label{tab:pca_diag}
+\begin{tabular}{ccc}
+\toprule
+\textbf{Head} & \textbf{Var Q (mean)} & \textbf{Var K (mean)} \\
+\midrule
+0 & $0.5730$ & $0.8704$ \\
+1 & $0.6497$ & $0.8491$ \\
+2 & $0.8166$ & $0.8633$ \\
+3 & $0.6806$ & $0.8283$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{algorithm}[t]
+\caption{Evaluation protocol for the VQK experiment (per head)}
+\label{alg:vqk-eval}
+\begin{algorithmic}[1]
+\Require Random-sampling pairs of head $h$: $\{(q_n,k_n,s_n,F_n,c_n)\}$, $q_n,k_n\in\mathbb{R}^{128}$;
+  subsample size $N=4000$; folds $K=5$
+\Ensure Per-case metrics for every model; paired Wilcoxon tests
+\State Draw $N$ pairs uniformly at random (fixed seed)
+\State Split cases into $K$ groups (\textsc{GroupKFold}); each case is in test exactly once
+  \Comment{2 cases per fold}
+\For{fold $f=1..K$, seed $\sigma_f=42+f-1$}
+  \State Fit $U_q,U_k\in\mathbb{R}^{128\times4}$ (PCA) on training cases only;
+    $x_n\gets[U_q^\top q_n,\,U_k^\top k_n]$
+  \State Standardize $s$ with training mean and std
+  \State \textbf{Classical baselines}: Ridge on $x$; Ridge on $[x,\{\tilde q_i\tilde k_j\}_{i,j}]$;
+    MLP on $x$
+  \State \textbf{Quantum control}: Ridge on $\Phi^{\mathrm{ctrl}}(x)$ \Comment{no ansatz}
+  \State \textbf{VQK scalar / projected}: train with Algorithm~3 of the chapter;
+    Ridge on $\Phi_\theta(x)$
+  \State \textbf{Hybrid}: Ridge on $[x,\Phi_\theta^{\mathrm{proj}}(x)]$
+  \State \textbf{Reference}: raw fidelity $F$ (no training)
+  \For{each test case $c$ in fold $f$}
+    \State Compute Pearson, Spearman, sign agreement, AUC($s>0$) \emph{within} case $c$
+  \EndFor
+\EndFor
+\State For each model pair $(A,B)$: Wilcoxon signed-rank test on the 10 per-case differences
+  \Comment{Holm~ across heads}
+\State \Return per-case table, mean $\pm$ sd over cases, Wilcoxon table
+\end{algorithmic}
+\end{algorithm}
+\begin{figure}[h]
+\centering
+\IfFileExists{../capitulo/figures/figA_curvas_aprendizaje.pdf}{%
+  \includegraphics[width=\textwidth]{../capitulo/figures/figA_curvas_aprendizaje.pdf}}{%
+  \fbox{\parbox{0.9\textwidth}{\centering}}}
+\caption{Training curves of the scalar and projected VQK (training MSE on the standardized score; mean over the 5 folds, band = min--max), per head.}
+\label{fig:vqk_curves}
+\end{figure}
+\begin{figure}[h]
+\centering
+\IfFileExists{../capitulo/figures/figB_pearson_por_caso.pdf}{%
+  \includegraphics[width=\textwidth]{../capitulo/figures/figB_pearson_por_caso.pdf}}{%
+  \fbox{\parbox{0.9\textwidth}{\centering}}}
+\caption{Within-case Pearson $r$ per model and head. Dots: the 10 test cases; diamonds: mean. Blue: quantum models; gray: classical models with the same 8 PCA inputs. Model abbreviations as in Table~6 of the chapter.}
+\label{fig:vqk_cases}
+\end{figure}
 
 \begin{thebibliography}{9}
 \bibitem{bergholm2018pennylane}
