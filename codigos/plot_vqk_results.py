@@ -45,13 +45,13 @@ TEXTWIDTH_IN = 4.8   # ~12.2 cm, ancho de texto Springer LNCS/svmult
  
 # Nombres cortos (en ingles, como el capitulo) y orden de presentacion
 SHORT = {
-    "MLP PCA (~surrogate 4 PCA)": "MLP (4 PCA)",
-    "Ridge PCA + productos q_i*k_j": "Ridge + $q_ik_j$",
-    "Ridge PCA (lineal)": "Ridge (linear)",
-    "Hibrido PCA + VQK proyectado": "Hybrid PCA+VQK",
-    "VQK proyectado (Z + ZZ q<->k)": "VQK projected",
-    "Control: encoding + ZZ q<->k (sin ansatz)": "Control (no ansatz)",
-    "VQK escalar <Z0Z1>": r"VQK scalar $\langle Z_0Z_1\rangle$",
+    "MLP PCA (~surrogate 4 PCA)": "MLP",
+    "Ridge PCA + productos q_i*k_j": "RB",
+    "Ridge PCA (lineal)": "RL",
+    "Hibrido PCA + VQK proyectado": "HYB",
+    "VQK proyectado (Z + ZZ q<->k)": "VQK-P",
+    "Control: encoding + ZZ q<->k (sin ansatz)": "CTRL",
+    "VQK escalar <Z0Z1>": "VQK-S",
     "Referencia: fidelidad |<q|k>|^2": "Fidelity $F$",
 }
 ORDER = list(SHORT.keys())
@@ -60,12 +60,12 @@ QUANTUM = {"Hibrido PCA + VQK proyectado", "VQK proyectado (Z + ZZ q<->k)",
  
 COMPARISONS = [  # (A, B, etiqueta)
     ("VQK proyectado (Z + ZZ q<->k)", "Control: encoding + ZZ q<->k (sin ansatz)",
-     "VQK proj. - control"),
-    ("VQK proyectado (Z + ZZ q<->k)", "VQK escalar <Z0Z1>", "VQK proj. - VQK scalar"),
+     "VQK-P $-$ CTRL"),
+    ("VQK proyectado (Z + ZZ q<->k)", "VQK escalar <Z0Z1>", "VQK-P $-$ VQK-S"),
     ("VQK proyectado (Z + ZZ q<->k)", "Ridge PCA + productos q_i*k_j",
-     "VQK proj. - Ridge+$q_ik_j$"),
-    ("Hibrido PCA + VQK proyectado", "Ridge PCA (lineal)", "Hybrid - Ridge (linear)"),
-    ("Hibrido PCA + VQK proyectado", "MLP PCA (~surrogate 4 PCA)", "Hybrid - MLP"),
+     "VQK-P $-$ RB"),
+    ("Hibrido PCA + VQK proyectado", "Ridge PCA (lineal)", "HYB $-$ RL"),
+    ("Hibrido PCA + VQK proyectado", "MLP PCA (~surrogate 4 PCA)", "HYB $-$ MLP"),
 ]
  
  
@@ -130,7 +130,7 @@ def fig_learning_curves(heads, out):
     for ax, (h, d) in zip(axes, heads.items()):
         hist = json.loads((d / "loss_history.json").read_text())
         for kind, color, label in [("scalar", C_ORANGE, r"VQK scalar $\langle Z_0Z_1\rangle$"),
-                                   ("projected", C_BLUE, "VQK projected")]:
+                                   ("projected", C_BLUE, "VQK-P")]:
             curves = [np.asarray(v[kind]) for v in hist.values() if kind in v]
             if not curves:
                 continue
@@ -244,7 +244,7 @@ def fig_deltas(heads, out, metric="pearson"):
     ax.set_yticklabels(labs)
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel(f"$\\Delta$ {metric.capitalize()} r per case (A - B)")
+    ax.set_xlabel(f"$\\Delta$ {metric.capitalize()} r per case (A $-$ B)")
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], ls="", marker=head_marks[j % 4], ms=6, color=head_colors[j % 4],
                       label=f"Head {h}") for j, h in enumerate(hs)]
